@@ -1,0 +1,6 @@
+mlflow:
+  tracking_uri: http://127.0.0.1:5000
+model:
+  nazwa: klasyfikator-raka-piersi
+  alias: champion
+  liczba_cech: 30
