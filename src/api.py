@@ -10,6 +10,8 @@ from typing import Annotated
 import os
 from pathlib import Path
 import yaml
+from src import db
+from fastapi import HTTPException
 
 SCIEZKA_KONFIGURACJI = (
     Path(__file__).resolve().parent.parent / "config.yaml"
@@ -82,6 +84,12 @@ async def lifespan(app: FastAPI):
         f"models:/{NAZWA_MODELU}@{ALIAS_MODELU}"
     )
 
+    app.state.db_dsn = db.pobierz_dsn()
+    if app.state.db_dsn:
+        db.inicjalizuj_baze(app.state.db_dsn)
+    else:
+        print("Ostrzezenie: brak DATABASE_URL, historia predykcji nie bedzie zapisywana")
+
     yield
 
     app.state.model = None
@@ -112,6 +120,13 @@ def predict(zadanie: ZadaniePredykcji):
     klasa = int(app.state.model.predict(obserwacja)[0])
 
     prawdopodobienstwa = app.state.model.predict_proba(obserwacja)[0]
+
+    if app.state.db_dsn:
+        db.zapisz_predykcje(
+            app.state.db_dsn,
+            zadanie.cechy,
+            klasa
+        )
 
     return OdpowiedzPredykcji(
         klasa=klasa,
@@ -160,3 +175,13 @@ def predict_batch(zadanie: ZadaniePredykcjiBatch):
     return OdpowiedzPredykcjiBatch(
         predykcje=predykcje
     )
+
+@app.get("/history")
+def historia(limit: int = 10):
+    """Zwraca ostatnie predykcje zapisane w bazie danych."""
+    if not app.state.db_dsn:
+        raise HTTPException(
+            status_code=503,
+            detail="Baza danych nie jest skonfigurowana",
+        )
+    return {"rekordy": db.pobierz_historie(app.state.db_dsn, limit)}

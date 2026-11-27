@@ -25,4 +25,6 @@ train: data
 serve:
 	$(PYTHON) -m uvicorn src.api:app --host 127.0.0.1 --port 8000 --
 	reload
+test:
+	python -m pytest -v
 all: lint test train
