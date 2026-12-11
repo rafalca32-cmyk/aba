@@ -1,17 +1,17 @@
+import os
 from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated
 
 import mlflow
 import mlflow.sklearn
 import numpy as np
-from mlflow.tracking import MlflowClient
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
-from typing import Annotated
-import os
-from pathlib import Path
 import yaml
+from fastapi import FastAPI, HTTPException
+from mlflow.tracking import MlflowClient
+from pydantic import BaseModel, Field
+
 from src import db
-from fastapi import HTTPException
 
 SCIEZKA_KONFIGURACJI = (
     Path(__file__).resolve().parent.parent / "config.yaml"
@@ -88,7 +88,10 @@ async def lifespan(app: FastAPI):
     if app.state.db_dsn:
         db.inicjalizuj_baze(app.state.db_dsn)
     else:
-        print("Ostrzezenie: brak DATABASE_URL, historia predykcji nie bedzie zapisywana")
+        print(
+    "Ostrzezenie: brak DATABASE_URL, "
+    "historia predykcji nie bedzie zapisywana"
+    )   
 
     yield
 
