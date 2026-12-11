@@ -5,7 +5,6 @@ from fastapi.testclient import TestClient
 
 from src import api
 
-
 app = api.app
 
 

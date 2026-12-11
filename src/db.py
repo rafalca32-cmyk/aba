@@ -6,7 +6,6 @@ import os
 import psycopg2
 import psycopg2.extras
 
-
 SQL_UTWORZ_TABELE = """
 CREATE TABLE IF NOT EXISTS predykcje (
     id SERIAL PRIMARY KEY,
